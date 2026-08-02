@@ -1,0 +1,90 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotogramas de Luna</title><style>
+body{margin:0;padding:14px;background:#f2ead9;color:#191a1a;
+     font:14px/1.4 ui-monospace,"DejaVu Sans Mono",monospace}
+h1{font-size:18px;margin:0 0 2px}p.s{margin:0 0 12px;font-size:12px;opacity:.7}
+.fila{display:grid;grid-template-columns:150px 1fr;align-items:center;gap:10px;margin:8px 0}
+select,button{font:inherit;padding:4px 8px}
+canvas{display:block;background:#fff;border:2px solid #191a1a;border-radius:6px;
+       max-width:100%;image-rendering:pixelated}
+#datos{margin-top:10px;font-size:13px;background:#fff;border:2px solid #191a1a;
+       border-radius:6px;padding:8px}
+b{display:inline-block;min-width:150px}
+</style></head><body>
+<h1>Fotogramas de Luna</h1>
+<p class="s">Haz una captura de esta pagina entera y mandamela. La linea roja es
+el suelo; las marcas azules y verdes, donde apoya cada pata.</p>
+
+<div class="fila"><label for="h">Animacion</label><select id="h">
+<option value="luna_lado.png|12">caminar de perfil (12)</option>
+<option value="luna_frente.png|12">caminar de frente (12)</option>
+<option value="luna_espalda.png|12">caminar de espaldas (12)</option>
+<option value="luna_aseo.png|12">acicalarse (12)</option>
+<option value="luna_sentada.png|10">sentada (10)</option>
+<option value="luna_durmiendo.png|12">dormir (12)</option>
+<option value="luna_comiendo.png|11">comer (11)</option>
+<option value="luna_rascando.png|12">rascar (12)</option>
+<option value="luna_fumando.png|6">fumar (6)</option>
+</select></div>
+<div class="fila"><label for="c">Columnas</label>
+<select id="c"><option>4</option><option selected>6</option><option>12</option></select></div>
+
+<canvas id="lz"></canvas>
+<div id="datos"></div>
+
+<script>
+var lz=document.getElementById('lz'), ctx=lz.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+var img=new Image();
+function pintar(){
+  var v=document.getElementById('h').value.split('|');
+  var n=+v[1], cols=+document.getElementById('c').value;
+  var FW=img.width/n, FH=img.height;
+  var esc=Math.min(1, 1100/(cols*FW));
+  var cw=Math.round(FW*esc), ch=Math.round(FH*esc);
+  var filas=Math.ceil(n/cols);
+  lz.width=cols*cw; lz.height=filas*(ch+26);
+  ctx.imageSmoothingEnabled=false;
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,lz.width,lz.height);
+  var info=[];
+  for(var i=0;i<n;i++){
+    var cx=(i%cols)*cw, cy=Math.floor(i/cols)*(ch+26);
+    ctx.drawImage(img, i*FW,0,FW,FH, cx,cy,cw,ch);
+    // linea de suelo
+    ctx.fillStyle='#d33'; ctx.fillRect(cx,cy+ch-1,cw,1);
+    // marcas en las patas: analizar la banda inferior del fotograma
+    var d=document.createElement('canvas'); d.width=FW; d.height=FH;
+    var dc=d.getContext('2d'); dc.imageSmoothingEnabled=false;
+    dc.drawImage(img,i*FW,0,FW,FH,0,0,FW,FH);
+    var px=dc.getImageData(0,Math.max(0,FH-Math.round(FH*0.18)),FW,Math.round(FH*0.18)).data;
+    var xs=[];
+    for(var k=3;k<px.length;k+=4) if(px[k]>128) xs.push(((k-3)/4)%FW);
+    if(xs.length>4){
+      xs.sort(function(a,b){return a-b;});
+      var med=xs[Math.floor(xs.length/2)];
+      var tr=0,tn=0,de=0,dn=0;
+      for(var j=0;j<xs.length;j++){ if(xs[j]<=med){tr+=xs[j];tn++;} else {de+=xs[j];dn++;} }
+      var xt=tn?tr/tn:0, xd=dn?de/dn:0;
+      ctx.fillStyle='#27f'; ctx.fillRect(cx+xt*esc-1,cy+ch-14,3,14);
+      ctx.fillStyle='#2a2'; ctx.fillRect(cx+xd*esc-1,cy+ch-14,3,14);
+      info.push([Math.round(xt),Math.round(xd)]);
+    } else info.push([0,0]);
+    ctx.fillStyle='#191a1a'; ctx.font='13px monospace';
+    ctx.fillText((i+1)+'', cx+4, cy+ch+16);
+  }
+  var t=info.map(function(p){return p[0];}), d2=info.map(function(p){return p[1];});
+  function tv(a){var s=0;for(var i=0;i<a.length;i++)s+=Math.abs(a[(i+1)%a.length]-a[i]);return Math.round(s);}
+  document.getElementById('datos').innerHTML=
+    '<div><b>Hoja:</b> '+v[0]+'  ('+n+' fotogramas de '+Math.round(FW)+'x'+FH+')</div>'+
+    '<div><b>Patas traseras (azul):</b> '+t.join(', ')+'</div>'+
+    '<div><b>Patas delanteras (verde):</b> '+d2.join(', ')+'</div>'+
+    '<div><b>Variacion:</b> traseras '+tv(t)+'  delanteras '+tv(d2)+
+    ' <span style="opacity:.6">(cuanto mas bajo, mas limpio el ciclo)</span></div>';
+}
+img.onload=pintar;
+function cargar(){ img.src='assets/'+document.getElementById('h').value.split('|')[0]+'?'+Date.now(); }
+document.getElementById('h').addEventListener('change',cargar);
+document.getElementById('c').addEventListener('change',pintar);
+cargar();
+</script></body></html>

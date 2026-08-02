@@ -1,0 +1,396 @@
+/* arreglo-v1.3 */
+/* blindaje-v1.2 */
+/* ---------------------------------------------------------------
+   Luna — paleta tomada directamente del mockup original
+   --------------------------------------------------------------- */
+:root {
+  --tinta:   #191a1a;
+  --panel:   #f5f0e2;
+  --pared:   #ede2cd;
+  --madera:  #aa7a52;
+  --pista:   #d5c7ae;
+  --verde:   #73b86a;
+  --ambar:   #fbb92c;
+  --rojo:    #d9534a;
+  --corazon: #d94a3d;
+  --tipo: ui-monospace, "SF Mono", "Cascadia Mono", "DejaVu Sans Mono", Menlo, Consolas, monospace;
+  --margen: clamp(0px, 2vw, 32px);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: #241d17;
+  font-family: var(--tipo);
+  color: var(--tinta);
+  -webkit-text-size-adjust: 100%;
+}
+
+.salon {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--margen);
+  overflow: hidden;
+}
+
+/* La escena es un contenedor: todo lo de dentro se dimensiona en cqw,
+   así el panel y los botones escalan exactamente igual que el dibujo. */
+.escena {
+  position: relative;
+  /* El ancho se limita por tres cosas a la vez: el hueco disponible, el tamaño
+     nativo del dibujo y la altura de la ventana. Ese tercer término es el que
+     evita tener que deslizar en pantallas bajas (1080p, portátiles, tablets). */
+  width: 100%;
+  max-width: 1536px;
+  width: min(100%, 1536px, calc((100vh - 2 * var(--margen)) * 1.5));
+  /* Si la anchura fallara, "stretch" evita que container-type la colapse a 0 */
+  justify-self: stretch;
+  aspect-ratio: 3 / 2;
+  container-type: inline-size;
+  border: 0.35vw solid var(--tinta);
+  border: 0.35cqw solid var(--tinta);
+  border-radius: 0.8vw;
+  border-radius: 0.8cqw;
+  overflow: hidden;
+  box-shadow: 0 1.2vw 3vw rgba(0, 0, 0, .45);
+  box-shadow: 0 1.2cqw 3cqw rgba(0, 0, 0, .45);
+}
+
+#lienzo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* --- Chapa común de los paneles (borde grueso redondeado del mockup) --- */
+.panel {
+  position: absolute;
+  background: var(--panel);
+  border: 0.45vw solid var(--tinta);
+  border: 0.45cqw solid var(--tinta);
+  border-radius: 1vw;
+  border-radius: 1cqw;
+  font-family: var(--tipo);
+  color: var(--tinta);
+}
+
+/* --- Ficha de estado --- */
+.ficha {
+  top: 1.6vw;
+  top: 1.6cqw;
+  left: 1.6vw;
+  left: 1.6cqw;
+  width: 24vw;
+  width: 24cqw;
+  padding: 1.1vw 1.4vw 1.4vw;
+  padding: 1.1cqw 1.4cqw 1.4cqw;
+}
+
+.ficha__nombre {
+  margin: 0 0 .9vw;
+  margin: 0 0 .9cqw;
+  font-size: 3vw;
+  font-size: 3cqw;
+  letter-spacing: .18vw;
+  letter-spacing: .18cqw;
+  display: flex;
+  align-items: center;
+  gap: .9vw;
+  gap: .9cqw;
+}
+
+.corazon {
+  --silueta: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 14"><path d="M2 1h4v1h1v1h2V2h1V1h4v1h1v5h-1v2h-1v1h-1v1h-1v1h-1v1H8v1H7v-1H6v-1H5v-1H4v-1H3V9H2V7H1V2h1z"/></svg>');
+  position: relative;
+  flex: none;
+  width: 2.8vw;
+  width: 2.8cqw;
+  height: 2.45vw;
+  height: 2.45cqw;
+  background: var(--pista);
+  -webkit-mask: var(--silueta) center / contain no-repeat;
+  mask: var(--silueta) center / contain no-repeat;
+}
+.corazon__relleno {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 0%;
+  background: var(--corazon);
+  transition: height .6s ease;
+}
+
+.barra {
+  display: grid;
+  grid-template-columns: 8.6vw 1fr;
+  grid-template-columns: 8.6cqw 1fr;
+  align-items: center;
+  gap: .6vw;
+  gap: .6cqw;
+  margin-top: .55vw;
+  margin-top: .55cqw;
+  font-size: 1.55vw;
+  font-size: 1.55cqw;
+  letter-spacing: .05vw;
+  letter-spacing: .05cqw;
+}
+.barra__pista {
+  height: 1.5vw;
+  height: 1.5cqw;
+  background: var(--pista);
+  border-radius: .75vw;
+  border-radius: .75cqw;
+  overflow: hidden;
+}
+.barra__pista i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: .75vw;
+  border-radius: .75cqw;
+  background: var(--verde);
+  transition: width .5s ease, background-color .5s ease;
+}
+.barra__pista i.medio { background: var(--ambar); }
+.barra__pista i.bajo  { background: var(--rojo); }
+
+@supports (height: 1dvh) {
+  .escena { width: min(100%, 1536px, calc((100dvh - 2 * var(--margen)) * 1.5)); }
+}
+
+/* --- Reloj --- */
+.reloj {
+  top: 1.9vw;
+  top: 1.9cqw;
+  right: 1.6vw;
+  right: 1.6cqw;
+  padding: .5vw 1.1vw;
+  padding: .5cqw 1.1cqw;
+  font-size: 2.5vw;
+  font-size: 2.5cqw;
+  letter-spacing: .1vw;
+  letter-spacing: .1cqw;
+  display: flex;
+  align-items: center;
+  gap: .7vw;
+  gap: .7cqw;
+}
+.reloj__astro { font-size: 2vw; }
+.reloj__astro { font-size: 2cqw; }
+
+/* --- Diario --- */
+.herramientas {
+  position: absolute;
+  top: 7.6vw;
+  top: 7.6cqw;
+  right: 1.6vw;
+  right: 1.6cqw;
+  display: flex;
+  gap: .6vw;
+  gap: .6cqw;
+}
+.boton-mini {
+  position: static;
+  padding: .5vw 1vw;
+  padding: .5cqw 1cqw;
+  font-size: 1.4vw;
+  font-size: 1.4cqw;
+  line-height: 1.2;
+  letter-spacing: .12vw;
+  letter-spacing: .12cqw;
+  cursor: pointer;
+  font-family: var(--tipo);
+}
+.boton-mini:hover { background: #fffaee; }
+.boton-mini:focus-visible { outline: 0.3vw solid var(--corazon); outline-offset: 0.2vw; }
+.boton-mini:focus-visible { outline: 0.3cqw solid var(--corazon); outline-offset: 0.2cqw; }
+
+.diario {
+  top: 12.4vw;
+  top: 12.4cqw;
+  right: 1.6vw;
+  right: 1.6cqw;
+  width: 30vw;
+  width: 30cqw;
+  max-height: 40vw;
+  max-height: 40cqw;
+  overflow-y: auto;
+  padding: 1vw 1.2vw;
+  padding: 1cqw 1.2cqw;
+  font-size: 1.35vw;
+  font-size: 1.35cqw;
+  line-height: 1.5;
+}
+.diario h2 { margin: 0 0 .6vw; font-size: 1.6vw; letter-spacing: .1vw; }
+.diario h2 { margin: 0 0 .6cqw; font-size: 1.6cqw; letter-spacing: .1cqw; }
+.diario ul { margin: 0; padding: 0; list-style: none; }
+.diario li { padding: .45vw 0; border-top: 0.15vw dashed var(--pista); }
+.diario li { padding: .45cqw 0; border-top: 0.15cqw dashed var(--pista); }
+.diario time { display: block; opacity: .55; font-size: 1.1vw; }
+.diario time { display: block; opacity: .55; font-size: 1.1cqw; }
+
+/* --- Aviso flotante --- */
+.aviso {
+  position: absolute;
+  left: 50%;
+  bottom: 19vw;
+  bottom: 19cqw;
+  transform: translate(-50%, .6vw);
+  transform: translate(-50%, .6cqw);
+  margin: 0;
+  padding: .8vw 1.6vw;
+  padding: .8cqw 1.6cqw;
+  max-width: 60vw;
+  max-width: 60cqw;
+  text-align: center;
+  background: var(--panel);
+  border: 0.4vw solid var(--tinta);
+  border: 0.4cqw solid var(--tinta);
+  border-radius: 1vw;
+  border-radius: 1cqw;
+  font-size: 1.6vw;
+  font-size: 1.6cqw;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .25s ease, transform .25s ease;
+}
+.aviso.visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* --- Botonera --- */
+.acciones {
+  position: absolute;
+  left: 50%;
+  bottom: 1.4vw;
+  bottom: 1.4cqw;
+  transform: translateX(-50%);
+  display: grid;
+  grid-auto-flow: column;
+  background: var(--panel);
+  border: 0.45vw solid var(--tinta);
+  border: 0.45cqw solid var(--tinta);
+  border-radius: 1.2vw;
+  border-radius: 1.2cqw;
+  overflow: hidden;
+}
+
+.accion {
+  appearance: none;
+  border: 0;
+  border-left: 0.2vw solid var(--pista);
+  border-left: 0.2cqw solid var(--pista);
+  background: transparent;
+  padding: 1vw 1.4vw .9vw;
+  padding: 1cqw 1.4cqw .9cqw;
+  width: 11.6vw;
+  width: 11.6cqw;
+  display: grid;
+  justify-items: center;
+  gap: .5vw;
+  gap: .5cqw;
+  font: inherit;
+  font-size: 1.4vw;
+  font-size: 1.4cqw;
+  letter-spacing: .08vw;
+  letter-spacing: .08cqw;
+  color: var(--tinta);
+  cursor: pointer;
+  transition: background-color .12s ease, transform .12s ease;
+}
+.accion:first-child { border-left: 0; }
+.accion img { width: 5.2vw; height: 5.2vw; image-rendering: pixelated; }
+.accion img { width: 5.2cqw; height: 5.2cqw; image-rendering: pixelated; }
+.accion:hover:not(:disabled) { background: #fffaee; }
+.accion:active:not(:disabled) { transform: translateY(0.25vw); }
+.accion:active:not(:disabled) { transform: translateY(0.25cqw); }
+.accion:disabled { opacity: .38; cursor: not-allowed; }
+.accion:focus-visible { outline: 0.35vw solid var(--corazon); outline-offset: -0.35vw; }
+.accion:focus-visible { outline: 0.35cqw solid var(--corazon); outline-offset: -0.35cqw; }
+
+/* --- Móvil: la botonera sale de la escena para que se pueda pulsar --- */
+@media (max-width: 680px) {
+  .salon {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+    padding: 0;
+    align-content: start;
+  }
+  /* aquí la botonera está debajo de la escena, así que se le reserva sitio */
+  .escena { width: 100%; }
+  .escena { width: min(100%, calc((100vh - 180px) * 1.5)); }
+  .escena { width: min(100%, calc((100dvh - 180px) * 1.5)); }
+  .escena { border-radius: 0; border-width: 0 0 3px; }
+  .acciones {
+    position: static;
+    transform: none;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, 1fr);
+    margin: 10px;
+    width: calc(100% - 20px);
+    border-width: 3px;
+    border-radius: 12px;
+  }
+  .accion {
+    width: auto;
+    padding: 10px 4px 8px;
+    font-size: 11px;
+    letter-spacing: .5px;
+    gap: 4px;
+    border-left: 1px solid var(--pista);
+    border-top: 1px solid var(--pista);
+  }
+  .accion:nth-child(-n+3) { border-top: 0; }
+  .accion:nth-child(3n+1) { border-left: 0; }
+  .accion img { width: 34px; height: 34px; }
+  .aviso { bottom: 3vw; font-size: 2.6vw; border-width: .6vw; }
+  .aviso { bottom: 3cqw; font-size: 2.6cqw; border-width: .6cqw; }
+  .ficha { width: 38vw; }
+  .ficha { width: 38cqw; }
+  .ficha__nombre { font-size: 4.6vw; }
+  .ficha__nombre { font-size: 4.6cqw; }
+  .barra { grid-template-columns: 13vw 1fr; font-size: 2.4vw; }
+  .barra { grid-template-columns: 13cqw 1fr; font-size: 2.4cqw; }
+  .barra__pista { height: 2.3vw; }
+  .barra__pista { height: 2.3cqw; }
+  .reloj { font-size: 4vw; }
+  .reloj { font-size: 4cqw; }
+  .herramientas { top: 12vw; }
+  .herramientas { top: 12cqw; }
+  .boton-mini { font-size: 2.4vw; }
+  .boton-mini { font-size: 2.4cqw; }
+  .diario { top: 19vw; width: 46vw; font-size: 2.2vw; max-height: 50vw; }
+  .diario { top: 19cqw; width: 46cqw; font-size: 2.2cqw; max-height: 50cqw; }
+  .diario h2 { font-size: 2.6vw; }
+  .diario h2 { font-size: 2.6cqw; }
+  .diario time { font-size: 1.9vw; }
+  .diario time { font-size: 1.9cqw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: .01ms !important; }
+}
+
+/* --- Dedicatoria --- */
+.dedicatoria {
+  position: absolute;
+  left: 50%;
+  bottom: 0.35cqw;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 1.15cqw;
+  letter-spacing: .18cqw;
+  color: var(--tinta);
+  opacity: .45;
+  pointer-events: none;
+}
+@media (max-width: 680px) {
+  .escena { position: relative; }
+  .dedicatoria { font-size: 2.2cqw; bottom: 1cqw; }
+}

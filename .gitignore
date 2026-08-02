@@ -1,0 +1,27 @@
+# Credenciales
+.env
+.env.*
+*.key
+*.pem
+*.crt
+
+# Archivos temporales
+*.log
+*.tmp
+*.bak
+*~
+.DS_Store
+Thumbs.db
+
+# Dependencias
+node_modules/
+dist/
+build/
+
+# Videos pesados de prueba
+*.mp4
+*.mov
+*.webm
+
+# Historial de Aider
+.aider*

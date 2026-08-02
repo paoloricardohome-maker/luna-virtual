@@ -1,0 +1,22 @@
+# Caddy delante de Luna.
+# Cambia la IP por la del contenedor. En LAN, HTTP simple basta;
+# si quieres HTTPS con certificado propio, descomenta el bloque tls.
+
+:80 {
+	encode gzip
+	handle /api/* {
+		reverse_proxy 127.0.0.1:3000
+	}
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+	log {
+		output file /var/log/caddy/luna.log
+	}
+}
+
+# --- Opción HTTPS con certificado autofirmado (avisará el navegador) ---
+# luna.local, 192.168.1.60 {
+# 	tls internal
+# 	reverse_proxy 127.0.0.1:3000
+# }

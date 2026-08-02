@@ -1,0 +1,17 @@
+{
+  "name": "luna",
+  "version": "1.0.0",
+  "description": "Luna, una gata virtual que vive en su propio salón",
+  "main": "server.js",
+  "private": true,
+  "type": "commonjs",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.3.0",
+    "express": "^4.19.2"
+  }
+}
